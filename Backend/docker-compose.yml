@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: bito-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      # Initialize the single-node replica set on first boot (required for transactions)
+      test: >
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+        rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }"
+      interval: 5s
+      timeout: 30s
+      retries: 30
+      start_period: 5s
+
+  api:
+    build: .
+    container_name: bito-api
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/bito?replicaSet=rs0
+      JWT_SECRET: super-secret-change-me
+      JWT_EXPIRES_IN: 12h
+      PAYMENT_WEBHOOK_SECRET: whsec_change_me
+      REPORT_CACHE_TTL_MS: 60000
+      SEED_ON_START: "true"
+    ports:
+      - "4000:4000"
+
+volumes:
+  mongo_data:
