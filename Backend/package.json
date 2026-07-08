@@ -9,7 +9,7 @@
     "dev": "ts-node-dev --respawn --transpile-only server.ts",
     "seed": "ts-node seed/seed.ts",
     "smoke": "ts-node --transpile-only scripts/smoke.ts",
-    "db": "\"C:\\Program Files\\MongoDB\\Server\\8.2\\bin\\mongod.exe\" --replSet rs0 --port 27018 --dbpath .mongo-rs --bind_ip 127.0.0.1",
+    "db": "cd . && \"C:\\Program Files\\MongoDB\\Server\\8.2\\bin\\mongod.exe\" --replSet rs0 --port 27018 --dbpath .mongo-rs --bind_ip 127.0.0.1",
     "db:init": "ts-node --transpile-only scripts/init-replset.ts",
     "pay": "ts-node --transpile-only scripts/simulate-payment.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
